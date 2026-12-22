@@ -1,0 +1,156 @@
+[gml_api]
+module GMImageFormats;
+
+// GMImageFormats: pictures in WebP (also animated), AVIF, HEIC, JPEG XL, QOI, TGA, PSD, PNG, JPEG, GIF and BMP into sprites,
+// surfaces and buffers, and WebP, AVIF, PNG, JPEG and QOI files out of surfaces and buffers.
+//
+// Games use the functions of the script GMImageFormats_Tools: image_format_info, image_format_load, image_format_sprite_add,
+// image_format_save_surface... The functions with __ in front are the ones behind them.
+
+[global, bind = typed_gml]
+enum ImageFormatError : int32
+{
+    Ok = 0,
+    InvalidHandle = -1,    // no such picture (any more), or it is still being made
+    InvalidArgument = -2,
+    UnknownFormat = -3,    // none of the formats this extension knows
+    Damaged = -4,          // the file is broken or cut short
+    TooBig = -5,           // larger than the limits of image_format_set_limits
+    OutOfMemory = -6,
+    NotSupported = -7,     // this format can't be read or written on this platform (see image_format_can_decode)
+    FileNotFound = -8,
+    AsyncOnly = -9,        // HTML5: the browser reads this format, which only works with the _async functions
+    Internal = -10
+}
+
+[global, bind = typed_gml]
+enum ImageFormatType : int32
+{
+    Unknown = 0,
+    Png = 1,
+    Jpeg = 2,
+    Gif = 3,
+    WebP = 4,
+    Avif = 5,
+    Heic = 6,
+    Jxl = 7,
+    Qoi = 8,
+    Tga = 9,
+    Psd = 10,
+    Bmp = 11
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// General
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function image_format_get_version() : string;
+
+// The versions of the libraries inside, and what the platform itself reads (HEIC)
+[global, bind = typed_gml]
+function image_format_library_versions() : string;
+
+[global, bind = typed_gml]
+function image_format_last_error_code() : int32;
+
+[global, bind = typed_gml]
+function image_format_last_error() : string;
+
+// Whether this platform can read / write a format (an ImageFormatType)
+[global, bind = typed_gml]
+function image_format_can_decode(format : real) : bool;
+
+[global, bind = typed_gml]
+function image_format_can_encode(format : real) : bool;
+
+// The format of a file from its first bytes
+[global, bind = typed_gml]
+function image_format_detect([type_hint = buffer] buffer : gmval, offset : real, bytes : real) : int32;
+
+// "WebP", "AVIF"...
+[global, bind = typed_gml]
+function image_format_name(format : real) : string;
+
+// Protection against huge files: pictures over these are refused with TooBig before they are decoded. 0 = the default.
+// Defaults: 16384 x 16384, 64 million pixels, 1000 frames, 1024 MB of pixels for all frames together.
+[global, bind = typed_gml]
+function image_format_set_limits(max_width : real, max_height : real, max_pixels : real, max_frames : real, max_megabytes : real) : int32;
+
+// false only in a browser, for a moment after the start while the decoders load: wait for true before the first call
+[global, bind = typed_gml]
+function image_format_is_ready() : bool;
+
+// How many pictures and encoded files are held
+[global, bind = typed_gml]
+function image_format_get_count() : int32;
+
+[global, finish_fn, bind = typed_gml]
+function image_format_shutdown() : unit;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Behind GMImageFormats_Tools
+// ---------------------------------------------------------------------------------------------------------------------
+
+// [format, width, height, frames, has_alpha, animated, loop_count, bit_depth, has_icc, hdr]; [] when it can't be read
+[global, bind = typed_gml, type_hint = `real[]`]
+function __image_format_info([type_hint = buffer] buffer : gmval, offset : real, bytes : real) : gmval;
+
+// flags: 1 premultiply the alpha, 2 keep the file's colours (no conversion to sRGB), 4 only the first frame.
+// Returns a picture handle (> 0) or an ImageFormatError.
+[global, bind = typed_gml]
+function __image_format_decode([type_hint = buffer] buffer : gmval, offset : real, bytes : real, flags : real) : real;
+
+// The bytes are copied at once; the work runs on a thread. callback(handle, error, message) comes exactly once.
+// Returns the handle the callback will give (> 0) or an ImageFormatError (then no callback comes).
+[global, bind = typed_gml]
+function __image_format_decode_async([type_hint = buffer] buffer : gmval, offset : real, bytes : real, flags : real, callback : func) : real;
+
+// The same from a file, read on the thread. In a browser the file is fetched from the game's folder (Included Files)
+// or any URL the page may load.
+[global, bind = typed_gml]
+function __image_format_decode_file_async(path : string, flags : real, callback : func) : real;
+
+// [width, height, frames, has_alpha, format, loop_count, premultiplied, bytes_per_frame]; [] for a bad handle
+[global, bind = typed_gml, type_hint = `real[]`]
+function __image_format_image_info(handle : real) : gmval;
+
+// Milliseconds of each frame
+[global, bind = typed_gml, type_hint = `real[]`]
+function __image_format_image_durations(handle : real) : gmval;
+
+// Copies the RGBA pixels of a frame (width * height * 4 bytes) into a buffer from offset
+[global, bind = typed_gml]
+function __image_format_frame_read(handle : real, frame : real, [type_hint = buffer] destination : gmval, offset : real) : int32;
+
+// RGBA pixels (straight alpha unless flags & 1: premultiplied) to a file. quality 0-100, effort 0-9 (slower = smaller).
+// Returns a handle of the encoded file (> 0) or an ImageFormatError.
+[global, bind = typed_gml]
+function __image_format_encode([type_hint = buffer] buffer : gmval, offset : real, width : real, height : real, format : real, quality : real, lossless : bool, effort : real, flags : real) : real;
+
+[global, bind = typed_gml]
+function __image_format_encode_async([type_hint = buffer] buffer : gmval, offset : real, width : real, height : real, format : real, quality : real, lossless : bool, effort : real, flags : real, callback : func) : real;
+
+// Animated WebP: begin, add frames (RGBA, milliseconds), end -> a handle of the encoded file
+[global, bind = typed_gml]
+function __image_format_anim_begin(width : real, height : real, loop_count : real, quality : real, lossless : bool, effort : real) : real;
+
+[global, bind = typed_gml]
+function __image_format_anim_add(anim : real, [type_hint = buffer] buffer : gmval, offset : real, milliseconds : real, flags : real) : int32;
+
+[global, bind = typed_gml]
+function __image_format_anim_end(anim : real) : real;
+
+[global, bind = typed_gml]
+function __image_format_encoded_size(handle : real) : real;
+
+[global, bind = typed_gml]
+function __image_format_encoded_read(handle : real, [type_hint = buffer] destination : gmval, offset : real) : int32;
+
+// Frees a picture, an encoded file or an unfinished animation
+[global, bind = typed_gml]
+function __image_format_free(handle : real) : int32;
+
+// For GMImageFormats_Tools: stores an error from GML in last_error
+[global, bind = typed_gml]
+function __image_format_error(code : real, text : string) : int32;

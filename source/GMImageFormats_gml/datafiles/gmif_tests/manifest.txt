@@ -1,0 +1,46 @@
+alpha_lossless.webp 4 128 96 1 1 0 0 0 0 8 0 0.0 0 1 alpha.png -
+photo_lossy.webp 4 256 192 1 0 0 0 0 0 8 2 0.05 0 1 photo_lossy.webp.png -
+alpha_lossy.webp 4 128 96 1 1 0 0 0 0 8 2 0.05 1 1 alpha_lossy.webp.png -
+p3_icc.webp 4 64 48 1 0 0 0 1 0 8 2 0.5 0 1 p3_srgb.png -
+anim.webp 4 64 48 6 1 1 3 0 0 8 0 0.0 1 1 anim_0.png,anim_1.png,anim_2.png,anim_3.png,anim_4.png,anim_5.png 100,100,100,150,100,200
+alpha_lossless.avif 5 128 96 1 1 0 0 0 0 8 0 0.0 1 1 alpha.png -
+photo_lossy.avif 5 256 192 1 0 0 0 0 0 8 3 0.3 0 1 photo_lossy.avif.png -
+alpha_lossy.avif 5 128 96 1 1 0 0 0 0 8 3 0.3 1 1 alpha_lossy.avif.png -
+photo_10bit.avif 5 256 192 1 0 0 0 0 0 10 3 0.6 0 1 photo_10bit.avif.png -
+p3_icc.avif 5 64 48 1 0 0 0 1 0 8 2 0.5 0 1 p3_srgb.png -
+photo_hdr_pq.avif 5 256 192 1 0 0 0 0 1 8 0 0.0 0 0 - -
+anim.avif 5 64 48 6 1 1 0 0 0 8 0 0.0 1 1 anim_0.png,anim_1.png,anim_2.png,anim_3.png,anim_4.png,anim_5.png 100,100,100,150,100,200
+alpha_lossless.jxl 7 128 96 1 1 0 0 0 0 8 0 0.0 1 1 alpha.png -
+photo_lossy.jxl 7 256 192 1 0 0 0 0 0 8 3 0.3 0 1 photo_lossy.jxl.png -
+p3_icc.jxl 7 64 48 1 0 0 0 1 0 8 2 0.5 0 1 p3_srgb.png -
+anim.jxl 7 64 48 6 1 1 0 0 0 8 0 0.0 1 1 anim_0.png,anim_1.png,anim_2.png,anim_3.png,anim_4.png,anim_5.png 100,100,100,150,100,200
+photo.heic 6 256 192 1 0 0 0 0 0 8 255 2.0 0 1 photo.heic.png -
+alpha.heic 6 128 96 1 1 0 0 0 0 8 255 2.0 1 1 alpha.heic.png -
+alpha.qoi 8 128 96 1 1 0 0 0 0 8 0 0.0 0 1 alpha.png -
+photo.qoi 8 256 192 1 0 0 0 0 0 8 0 0.0 0 1 photo.png -
+alpha.tga 9 128 96 1 1 0 0 0 0 8 0 0.0 0 1 alpha.png -
+alpha_rle.tga 9 128 96 1 1 0 0 0 0 8 0 0.0 0 1 alpha.png -
+alpha.psd 10 128 96 1 1 0 0 0 0 8 32 0.6 1 1 alpha.png -
+photo.bmp 11 256 192 1 0 0 0 0 0 8 0 0.0 0 1 photo.png -
+photo.jpg 2 256 192 1 0 0 0 0 0 8 40 1.5 0 1 photo.jpg.png -
+p3_icc_tagged.jpg 2 256 192 1 0 0 0 1 0 8 0 0.0 0 0 - -
+p3_icc.png 1 64 48 1 0 0 0 1 0 8 2 0.5 0 1 p3_srgb.png -
+anim.gif 3 64 48 6 1 1 0 0 0 8 0 0.0 1 1 anim_0.png,anim_1.png,anim_2.png,anim_3.png,anim_4.png,anim_5.png 100,100,100,150,100,200
+crc alpha.png 2989482744
+crc photo_lossy.webp.png 1098354887
+crc alpha_lossy.webp.png 2978361265
+crc p3_srgb.png 3674120391
+crc anim_0.png 805260448
+crc anim_1.png 126951118
+crc anim_2.png 734672817
+crc anim_3.png 300438739
+crc anim_4.png 1635306282
+crc anim_5.png 931327546
+crc photo_lossy.avif.png 3933676180
+crc alpha_lossy.avif.png 3756179451
+crc photo_10bit.avif.png 3645792507
+crc photo_lossy.jxl.png 4209349424
+crc photo.heic.png 3101104939
+crc alpha.heic.png 1810041808
+crc photo.png 1493755954
+crc photo.jpg.png 1241083497

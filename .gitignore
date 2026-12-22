@@ -1,0 +1,10 @@
+# build trees
+**/source/out/
+**/source/build/
+output/
+# binaries built by CMake into the extension folder
+source/GMImageFormats_gml/extensions/GMImageFormats/*.pdb
+source/GMImageFormats_gml/extensions/GMImageFormats/*.lib
+source/GMImageFormats_gml/extensions/GMImageFormats/*.exp
+.DS_Store
+_work/

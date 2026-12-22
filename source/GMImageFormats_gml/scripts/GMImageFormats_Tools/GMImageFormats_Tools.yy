@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMImageFormats_Tools",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMImageFormats_Tools",
+  "parent":{"name":"Scripts","path":"folders/Demo/Scripts.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
