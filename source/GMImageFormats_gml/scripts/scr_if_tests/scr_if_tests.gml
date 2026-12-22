@@ -2,7 +2,7 @@
 // input and damaged files. if_tests_step does a little of it in each frame. The files are read with buffer_load_async (the
 // Async - Save/Load event of obj_if_app hands them over), which works the same on every platform, browsers too.
 
-#macro IF_CHECKS 814 // passed + skipped: a check that silently stops running fails the run
+#macro IF_CHECKS 831 // passed + skipped: a check that silently stops running fails the run
 #macro IF_DIR "gmif_tests/"
 
 function if_tests_start()
@@ -14,7 +14,7 @@ function if_tests_start()
             ["Basics", if_basics], ["Reading the files", if_files], ["Expected pictures", if_expected], ["Every reference file", if_references],
             ["Sprites, surfaces, buffers", if_outputs], ["In the background", if_background], ["Saving", if_saving],
             ["Animated WebP", if_animation], ["Limits", if_limits], ["Wrong input", if_wrong], ["Damaged files", if_damaged],
-            ["Nothing left over", if_left]]
+            ["Large pictures", if_speed], ["Nothing left over", if_left]]
     };
 }
 
@@ -761,6 +761,145 @@ function if_damaged()
         image_format_free(_p);
         buffer_delete(_ch);
     }
+}
+
+// ------------------------------------------------------------------------------------------------------- large pictures
+
+#macro IF_LARGE_W 4032
+#macro IF_LARGE_H 3024
+
+/// A 12-megapixel picture (4032 x 3024, a phone photo) in each format: read twice and timed, and compared with the JPEG on
+/// a grid of points. PNG and QOI are made here from the JPEG's pixels (saving timed too). The times go to the log and to
+/// one line "SPEED ..." that the test scripts pick up.
+function if_speed()
+{
+    var _names = ["large.jpg", "large.webp", "large.avif", "large.jxl", "large.heic"];
+    for (var _i = 0; _i < array_length(_names); _i++) if_read(_names[_i]);
+    global.if_state.large = { reference: -1, line: "" };
+    if_later(function() { return global.if_state.waiting == 0; });
+    if_then(function() { if_speed_file("large.jpg", ImageFormatType.Jpeg); });
+    if_then(function() { if_speed_file("large.webp", ImageFormatType.WebP); });
+    if_then(function() { if_speed_file("large.avif", ImageFormatType.Avif); });
+    if_then(function() { if_speed_file("large.jxl", ImageFormatType.Jxl); });
+    if_then(function() { if_speed_file("large.heic", ImageFormatType.Heic); });
+    if_then(function() { if_speed_made(ImageFormatType.Png, "png"); });
+    if_then(function() { if_speed_made(ImageFormatType.Qoi, "qoi"); });
+    if_then(function()
+    {
+        var _s = global.if_state.large;
+        if (_s.reference >= 0)
+        {
+            var _t0 = get_timer();
+            var _w = image_format_encode(_s.reference, IF_LARGE_W, IF_LARGE_H, ImageFormatType.WebP, { quality: 80 });
+            var _ms = (get_timer() - _t0) / 1000;
+            if (if_ok(_w >= 0, "large WebP saved")) if_speed_note("save_webp", _ms, $"  saving it as WebP (quality 80): {round(_ms)} ms, {buffer_get_size(_w) div 1024} KB");
+            if (_w >= 0) buffer_delete(_w);
+            buffer_delete(_s.reference);
+            _s.reference = -1;
+        }
+        else if_skip(1, "no large picture to save");
+        if_log("SPEED" + _s.line);
+    });
+}
+
+function if_speed_note(_key, _ms, _line)
+{
+    global.if_state.large.line += $" {_key}={round(_ms)}";
+    if_log(_line);
+}
+
+/// Reads a picture twice (the first time includes warming up), returns [picture, ms of the second read] or undefined
+function if_speed_read(_buffer)
+{
+    var _p = image_format_load(_buffer);
+    if (_p == undefined) return undefined;
+    image_format_free(_p);
+    var _t0 = get_timer();
+    _p = image_format_load(_buffer);
+    return _p == undefined ? undefined : [_p, (get_timer() - _t0) / 1000];
+}
+
+/// [largest, average] difference of the colours of two large pictures on a grid of every 16th pixel
+function if_speed_diff(_a, _b)
+{
+    var _max = 0, _sum = 0, _n = 0;
+    for (var _y = 8; _y < IF_LARGE_H; _y += 16) for (var _x = 8; _x < IF_LARGE_W; _x += 16)
+    {
+        var _i = (_y * IF_LARGE_W + _x) * 4;
+        for (var _k = 0; _k < 3; _k++)
+        {
+            var _d = abs(buffer_peek(_a, _i + _k, buffer_u8) - buffer_peek(_b, _i + _k, buffer_u8));
+            _max = max(_max, _d);
+            _sum += _d;
+            _n++;
+        }
+    }
+    return [_max, _sum / max(1, _n)];
+}
+
+function if_speed_file(_name, _format)
+{
+    var _s = global.if_state.large, _b = if_file(_name), _jpeg = _format == ImageFormatType.Jpeg;
+    if (_b < 0 || !image_format_can_decode(_format))
+    {
+        if_skip(_jpeg ? 1 : 2, $"{_name}: not read here");
+        return;
+    }
+    var _r = if_speed_read(_b);
+    if (!if_ok(_r != undefined && _r[0].width == IF_LARGE_W && _r[0].height == IF_LARGE_H, $"{_name} read at 4032 x 3024"))
+    {
+        if (_r != undefined) image_format_free(_r[0]);
+        if (!_jpeg) if_skip(1, $"{_name}: not compared");
+        return;
+    }
+    var _px = image_format_to_buffer(_r[0]);
+    image_format_free(_r[0]);
+    var _line = $"  {_name}: {buffer_get_size(_b) div 1024} KB read in {round(_r[1])} ms";
+    if (_jpeg) _s.reference = _px;
+    else
+    {
+        var _d = _s.reference >= 0 && _px >= 0 ? if_speed_diff(_s.reference, _px) : [999, 999];
+        // two lossy pictures of the same scene: each a little off the original
+        if_ok(_d[1] < 6, $"{_name} against the JPEG: {_d[1]} on average");
+        _line += $", {string_format(_d[1], 1, 2)} off the JPEG on average";
+        if (_px >= 0) buffer_delete(_px);
+    }
+    if_speed_note(string_copy(_name, 7, 4), _r[1], _line);
+}
+
+/// PNG and QOI: saved from the JPEG's pixels, read back, the same pixels
+function if_speed_made(_format, _key)
+{
+    var _s = global.if_state.large;
+    if (_s.reference < 0)
+    {
+        if_skip(3, $"{_key}: no large picture to make it from");
+        return;
+    }
+    var _t0 = get_timer();
+    var _f = image_format_encode(_s.reference, IF_LARGE_W, IF_LARGE_H, _format);
+    var _save = (get_timer() - _t0) / 1000;
+    if (!if_ok(_f >= 0, $"large {_key} saved"))
+    {
+        if_skip(2, $"{_key}: nothing to read");
+        return;
+    }
+    var _r = if_speed_read(_f);
+    if (if_ok(_r != undefined && _r[0].width == IF_LARGE_W, $"large {_key} read back"))
+    {
+        var _px = image_format_to_buffer(_r[0]);
+        image_format_free(_r[0]);
+        if_ok(_px >= 0 && if_speed_diff(_s.reference, _px)[0] == 0, $"large {_key}: other pixels");
+        if (_px >= 0) buffer_delete(_px);
+        if_speed_note(_key, _r[1], $"  large.{_key} (made here): {buffer_get_size(_f) div 1024} KB read in {round(_r[1])} ms, saved in {round(_save)} ms");
+        global.if_state.large.line += $" save_{_key}={round(_save)}";
+    }
+    else
+    {
+        if (_r != undefined) image_format_free(_r[0]);
+        if_skip(1, $"{_key}: not compared");
+    }
+    buffer_delete(_f);
 }
 
 function if_left()

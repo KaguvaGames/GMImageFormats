@@ -46,18 +46,18 @@ image_format_save_surface(application_surface, "shot.webp", undefined, { quality
 
 | | HEIC | Self-test | Binary |
 |---|---|---|---|
-| Windows x64 | Windows' own decoder, with Microsoft's "HEIF Image Extensions" and "HEVC Video Extensions" from the Store; no transparency | 796 passed, 18 skipped (the transparent HEIC), 0 failed: Windows 10 PC with the HEIF/HEVC extensions | GMImageFormats.dll 5.7 MB |
-| macOS (Apple silicon and Intel) | Apple ImageIO | 814 passed, 0 failed: Mac mini M1 | libGMImageFormats.dylib 13.0 MB (two architectures) |
-| Linux x64 | the system's libheif (with libde265), if installed | 814 passed, 0 failed: Ubuntu 24.04 (virtual machine) with libheif 1.17 | libGMImageFormats.so 7.8 MB (built on 22.04: glibc 2.35) |
-| Android (arm64, armv7, x86_64) | Android 11 and later; no transparency | 796 passed, 18 skipped (the transparent HEIC), 0 failed: emulator with Android 15, arm64 | arm64 7.1 MB, armv7 4.9 MB, x86_64 8.0 MB (about 2.9 MB each in the APK) |
-| iOS 15+ | Apple ImageIO | 814 passed, 0 failed: simulator with iOS 27 | GMImageFormats.zip (xcframework) 8.8 MB |
-| HTML5 | Safari only (the browser decodes it) | 774 passed, 40 skipped (no HEIC), 0 failed: Edge without a window | GMImageFormats.js 2.1 MB (1.6 MB gzipped) |
+| Windows x64 | Windows' own decoder, with Microsoft's "HEIF Image Extensions" and "HEVC Video Extensions" from the Store; no transparency | 813 passed, 18 skipped (the transparent HEIC), 0 failed: Windows 10 PC with the HEIF/HEVC extensions | GMImageFormats.dll 5.7 MB |
+| macOS (Apple silicon and Intel) | Apple ImageIO | 831 passed, 0 failed: Mac mini M1 | libGMImageFormats.dylib 13.0 MB (two architectures) |
+| Linux x64 | the system's libheif (with libde265), if installed | 831 passed, 0 failed: Ubuntu 24.04 (virtual machine) with libheif 1.17 | libGMImageFormats.so 7.8 MB (built on 22.04: glibc 2.35) |
+| Android (arm64, armv7, x86_64) | Android 11 and later; no transparency | **Pixel 9, Android 17: 813 passed, 18 skipped (the transparent HEIC), 0 failed.** Emulator with Android 15, arm64: the same (before the large pictures) | arm64 7.1 MB, armv7 4.9 MB, x86_64 8.0 MB (about 2.9 MB each in the APK) |
+| iOS 15+ | Apple ImageIO | **iPhone 13: 831 passed, 0 failed.** Simulator with iOS 27: 814 of 814 (before the large pictures) | GMImageFormats.zip (xcframework) 8.8 MB |
+| HTML5 | Safari only (the browser decodes it) | 789 passed, 42 skipped (no HEIC), 0 failed: Edge without a window | GMImageFormats.js 2.1 MB (1.6 MB gzipped) |
 
 The self-test (in the demo) reads 28 reference files of every format and compares each frame with a PNG made by
 the format's own official tool (`dwebp`, `avifdec`, `djxl`, Apple `sips`, ImageMagick): exact for lossless files,
 within a small tolerance where tools round differently. It also tests sprites, surfaces, buffers, the background
 functions, saving and reading back, animated WebP, limits, wrong arguments and damaged files, and presses every
-button of the demo. A check that is skipped (HEIC where the system has no decoder) is counted; a check that silently
+button of the demo. Last, it reads a 12-megapixel picture in each format (below). A check that is skipped (HEIC where the system has no decoder) is counted; a check that silently
 stops running fails the test.
 
 - **The C++ alone** (`tests/core_test.cpp`): 741 checks pass on Linux and the Mac, 701 on Windows (no HEIC there over SSH),
@@ -66,11 +66,36 @@ stops running fails the test.
 - **Damaged files** (`tests/fuzz.cpp`): 8,400 files made from the reference files by changing, cutting and mixing bytes,
   with the same checkers on: no crash, no hang, no memory fault; 2,560 of them still decode to a picture.
 
+### Speed: a 12-megapixel picture
+
+4032 x 3024 (an iPhone photo's size), the same scene in each format, made with the official tools. Milliseconds to read
+it into memory with `image_format_load` (the second read; the first warms up), on one thread. PNG and QOI are saved by
+GMImageFormats from the JPEG's pixels; their saving time is in brackets, and saving the picture as WebP (quality 80) is
+the last row. Every lossy result is checked against the JPEG (about 1 apart on average, of 255).
+
+| File | iPhone 13 | Pixel 9 | Mac mini M1 | Windows PC |
+|---|---|---|---|---|
+| JPEG, 461 KB | 32 | 67 | 24 | 92 |
+| WebP, 105 KB | 44 | 94 | 40 | 122 |
+| AVIF, 58 KB | 384 | 607 | 408 | 1435 |
+| JPEG XL, 114 KB | 136 | 291 | 154 | 689 |
+| HEIC, 127 KB (the system's decoder) | 79 (ImageIO) | 236 (AImageDecoder) | 99 (ImageIO) | 472 (WIC) |
+| PNG, 3.8 MB (saving) | 88 (438) | 136 (523) | 111 (466) | 193 (1492) |
+| QOI, 10.5 MB (saving) | 62 (78) | 88 (108) | 58 (81) | 126 (209) |
+| saving as WebP | 456 | 794 | 524 | 1072 |
+
+AVIF is the slowest to read: libaom is built without assembly, which keeps it the same on every platform. Read big
+AVIF files with `image_format_load_async`, so the game keeps running meanwhile. The Windows PC is an older desktop.
+In a browser (Edge on a laptop, WebAssembly, the second run) the same picture takes: JPEG 310, WebP 484, AVIF 2117,
+JPEG XL 2868, PNG 221 (saving 2537), QOI 137 (saving 187), saving as WebP 2996. Linux (a virtual machine): JPEG 163,
+WebP 272, AVIF 1912, JPEG XL 488, HEIC 359 (libheif).
+
 ![The Saving page: paint, save, read back](docs/pictures/saving.png)
 
-**Never tried:** a real phone or tablet, an Intel Mac, armv7 and x86_64 Android, Android versions before 15, Safari
-(the only browser with HEIC), Firefox and Chrome (only Edge), games compiled with YYC, very large pictures (over
-4000 x 4000), HDR pictures from real cameras, and speed on slow devices.
+**Never tried:** an iPad, other phones than the iPhone 13 and the Pixel 9, an Intel Mac, armv7 and x86_64 Android on
+a device, Android versions before 15, Safari (the only browser with HEIC),
+Firefox and Chrome (only Edge), games compiled with YYC, pictures over 12 megapixels, HDR pictures from real cameras,
+and old or slow phones.
 
 ## Binary size
 

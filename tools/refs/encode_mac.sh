@@ -7,4 +7,5 @@ sips -s format heic -s formatOptions 70 src/photo.png --out ref/photo.heic >/dev
 sips -s format heic -s formatOptions 80 src/alpha.png --out ref/alpha.heic >/dev/null
 sips -s format png ref/photo.heic --out ref/photo.heic.png >/dev/null
 sips -s format png ref/alpha.heic --out ref/alpha.heic.png >/dev/null
+[ -f src/large.png ] && sips -s format heic -s formatOptions 70 src/large.png --out ref/large.heic >/dev/null
 ls -l ref/*.heic*

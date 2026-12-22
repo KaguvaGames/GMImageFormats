@@ -36,3 +36,10 @@ convert $R/photo.jpg $R/photo.jpg.png
 convert $S/photo.png -quality 85 -profile $S/p3.icc $R/p3_icc_tagged.jpg 2>/dev/null || true
 python3 "$(dirname "$0")/make_psd.py" $S/alpha.png $R/alpha.psd  # as Photoshop saves it (ImageMagick's has no white blended in)
 ls -l $R
+# the large picture for the speed part (src/large.png from make_large.py)
+if [ -f $S/large.png ]; then
+  cwebp -quiet -q 80 $S/large.png -o $R/large.webp
+  avifenc -q 60 -s 6 -c aom $S/large.png $R/large.avif >/dev/null
+  cjxl --quiet -d 1.5 $S/large.png $R/large.jxl
+  convert $S/large.png -quality 85 $R/large.jpg
+fi
