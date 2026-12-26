@@ -28,6 +28,20 @@ image_format_save_surface(application_surface, "shot.webp", undefined, { quality
 
 [The guide](docs/GUIDE.md) explains every function. [Notes for developers](docs/HANDOFF.md) say how it is built and tested.
 
+## When to use it
+
+**A good choice for:**
+
+- Opening WebP, AVIF, HEIC or JPEG XL pictures from players, downloads or mods while the game runs.
+- Saving small screenshots as WebP, JPEG or AVIF, where GameMaker saves PNG.
+- Reading big photos on another thread, so the game keeps moving.
+
+**Better with something else:**
+
+- PNG, JPEG and GIF pictures: sprite_add reads them while the game runs, and surface_save writes PNG.
+- Small web games: it adds 1.6 MB to the download, much more than a few PNG pictures would.
+- Saving memory on the graphics card: these pictures are unpacked in full, so use GMBasisTextures for that.
+
 ## Formats
 
 | Format | Read | Write | Animated | Notes |
