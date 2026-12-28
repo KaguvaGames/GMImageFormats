@@ -41,7 +41,7 @@ out = '\n'.join(text).rstrip() + '\n'
 (E / 'LICENSE-THIRD-PARTY.txt').write_text(out, encoding='utf-8', newline='\n')
 # the repository also has the demo, whose fonts are Noto Sans and Noto Sans Mono (not part of the extension)
 demo = ['', '', '==== Noto Sans and Noto Sans Mono (only in the demo project, not in the extension)', 'https://notofonts.github.io', '',
-        'The demo\'s fonts fnt_if and fnt_if_mono. Apache License 2.0:', '',
-        (ROOT / 'tools/assets/apache-2.0.txt').read_text(encoding='utf-8').strip(), '']
+        'The demo\'s fonts fnt_if and fnt_if_mono. SIL Open Font License 1.1:', '',
+        (ROOT / 'tools/assets/OFL.txt').read_text(encoding='utf-8').strip(), '']
 (ROOT / 'LICENSE-THIRD-PARTY.txt').write_text(out + '\n'.join(demo).rstrip() + '\n', encoding='utf-8', newline='\n')
 print(len(out), 'characters')
