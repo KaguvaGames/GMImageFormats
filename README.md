@@ -123,7 +123,7 @@ starts: GMImageFormats.js is 2.1 MB, 1.6 MB when the server compresses it (gzip)
 1. Copy into your project: the extensions `GMImageFormats` and `ExtensionCore`, and the scripts `GMImageFormats_API`,
    `GMImageFormats_Tools`, `ExtensionCore_api` and `ExtensionCore_exports` (or import the demo project's). GameMaker 2024.14.
 2. In a browser game, wait until `image_format_is_ready()` is true (the decoders load for a moment).
-3. Put "Uses GMImageFormats by Kaguva Games" in your credits and give [LICENSE-THIRD-PARTY.txt](LICENSE-THIRD-PARTY.txt) with the game.
+3. Put "Uses GMImageFormats by Kaguva" in your credits and give [LICENSE-THIRD-PARTY.txt](LICENSE-THIRD-PARTY.txt) with the game.
 
 ## What GameMaker does itself
 
@@ -145,12 +145,12 @@ the configuration `Autotest` (phones) runs the test by itself and writes `gmimag
 
 ## Support
 
-GMImageFormats is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMImageFormats is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
 
 ## Licence
 
-[LICENSE](LICENSE): free, also in games that you sell, with the line "Uses GMImageFormats by Kaguva Games" in the credits.
+[LICENSE](LICENSE): free, also in games that you sell, with the line "Uses GMImageFormats by Kaguva" in the credits.
 
 Inside are, with [their licences](LICENSE-THIRD-PARTY.txt): libwebp, libavif, libaom, libjxl, Highway, skcms (BSD
 licences; libwebp, libaom and libjxl with their patent grants), Brotli and QOI (MIT), stb_image and stb_image_write

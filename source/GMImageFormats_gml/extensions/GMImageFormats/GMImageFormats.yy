@@ -637,7 +637,7 @@
       "weakReference": false
     }
   ],
-  "license": "Free, also in sold games; credit \u0022Uses GMImageFormats by Kaguva Games\u0022",
+  "license": "Free, also in sold games; credit \u0022Uses GMImageFormats by Kaguva\u0022",
   "maccompilerflags": "",
   "maclinkerflags": "-ObjC",
   "macsourcedir": "",

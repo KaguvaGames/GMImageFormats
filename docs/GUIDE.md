@@ -10,7 +10,7 @@ too), **AVIF**, **PNG**, **JPEG** and **QOI**. Pictures become sprites, surfaces
    `GMImageFormats_API` and `GMImageFormats_Tools` (or copy them from the demo project).
 2. In a browser game, wait until `image_format_is_ready()` is true before the first call (the decoders load for a
    moment after the start). Everywhere else it is true at once.
-3. Show the credit line "Uses GMImageFormats by Kaguva Games", and give `LICENSE-THIRD-PARTY.txt` with your game.
+3. Show the credit line "Uses GMImageFormats by Kaguva", and give `LICENSE-THIRD-PARTY.txt` with your game.
 
 ## Reading pictures
 
