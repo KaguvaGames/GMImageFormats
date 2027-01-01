@@ -11,7 +11,7 @@
  */
 var GMImageFormats_wasm = (function () {
     'use strict';
-    var RET = 1024; // bytes copied back for a returned struct: more than the largest one
+    var RET = 8192; // bytes copied back for a returned struct: as large as GameMaker's own buffer for it (EXT_CORE_GM_BUFFER_RETURN_SIZE)
     var E = null, u8 = null, dv = null, error = '';
     var events = 0, eventsSize = 0;
     var args = 0, argsSize = 0, ret = 0, texts = [];

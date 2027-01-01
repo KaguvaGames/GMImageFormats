@@ -90,6 +90,8 @@ Files can say they are huge. Before anything is made, pictures over the limits a
 image_format_set_limits(max_width, max_height, max_pixels, max_frames, max_megabytes); // 0 = the default
 ```
 
+Keep `max_frames` at 1023 or less. An animation with more frames can stop the game, because the list of its durations no longer fits.
+
 Defaults: 16384 x 16384, 64 million pixels, 1000 frames, 1024 MB for all frames together. Damaged or cut files give
 `Damaged` (or `UnknownFormat`), never a crash: every decoder was tested with thousands of broken files.
 

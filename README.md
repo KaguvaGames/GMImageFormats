@@ -60,12 +60,14 @@ image_format_save_surface(application_surface, "shot.webp", undefined, { quality
 
 | | HEIC | Self-test | Binary |
 |---|---|---|---|
-| Windows x64 | Windows' own decoder, with Microsoft's "HEIF Image Extensions" and "HEVC Video Extensions" from the Store; no transparency | 813 passed, 18 skipped (the transparent HEIC), 0 failed: Windows 10 PC with the HEIF/HEVC extensions | GMImageFormats.dll 5.7 MB |
+| Windows x64 | Windows' own decoder, with Microsoft's "HEIF Image Extensions" and "HEVC Video Extensions" from the Store; no transparency | 816 passed, 18 skipped (the transparent HEIC), 0 failed: Windows 10 PC with the HEIF/HEVC extensions | GMImageFormats.dll 5.7 MB |
 | macOS (Apple silicon and Intel) | Apple ImageIO | 831 passed, 0 failed: Mac mini M1 | libGMImageFormats.dylib 13.0 MB (two architectures) |
 | Linux x64 | the system's libheif (with libde265), if installed | 831 passed, 0 failed: Ubuntu 24.04 (virtual machine) with libheif 1.17 | libGMImageFormats.so 7.8 MB (built on 22.04: glibc 2.35) |
 | Android (arm64, armv7, x86_64) | Android 11 and later; no transparency | **Pixel 9, Android 17: 813 passed, 18 skipped (the transparent HEIC), 0 failed.** Emulator with Android 15, arm64: the same (before the large pictures) | arm64 7.1 MB, armv7 4.9 MB, x86_64 8.0 MB (about 2.9 MB each in the APK) |
 | iOS 15+ | Apple ImageIO | **iPhone 13: 831 passed, 0 failed.** Simulator with iOS 27: 814 of 814 (before the large pictures) | GMImageFormats.zip (xcframework) 8.8 MB |
-| HTML5 | Safari only (the browser decodes it) | 789 passed, 42 skipped (no HEIC), 0 failed: Edge without a window | GMImageFormats.js 2.1 MB (1.6 MB gzipped) |
+| HTML5 | Safari only (the browser decodes it) | 792 passed, 42 skipped (no HEIC), 0 failed: Edge without a window | GMImageFormats.js 2.1 MB (1.6 MB gzipped) |
+
+Windows and HTML5 ran again on 2027-01-01, with 3 new checks for an animation of 200 frames; the other rows are from before them.
 
 The self-test (in the demo) reads 28 reference files of every format and compares each frame with a PNG made by
 the format's own official tool (`dwebp`, `avifdec`, `djxl`, Apple `sips`, ImageMagick): exact for lossless files,

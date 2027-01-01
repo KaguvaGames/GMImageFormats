@@ -2,7 +2,7 @@
 // input and damaged files. if_tests_step does a little of it in each frame. The files are read with buffer_load_async (the
 // Async - Save/Load event of obj_if_app hands them over), which works the same on every platform, browsers too.
 
-#macro IF_CHECKS 831 // passed + skipped: a check that silently stops running fails the run
+#macro IF_CHECKS 834 // passed + skipped: a check that silently stops running fails the run
 #macro IF_DIR "gmif_tests/"
 
 function if_tests_start()
@@ -666,6 +666,28 @@ function if_animation()
     var _c = image_format_animation_begin(8, 8);
     if_ok(_c > 0 && image_format_get_count() == 1, "another");
     image_format_animation_cancel(_c);
+    // a long one: the lengths of all its frames come back in one list
+    _a = image_format_animation_begin(4, 4, { lossless: true });
+    var _dot = buffer_create(64, buffer_fixed, 1), _long = [], _added = 0;
+    for (var _f = 0; _f < 200; _f++)
+    {
+        buffer_fill(_dot, 0, buffer_u32, 0xFF000000 | (_f * 1000 + 77), 64);
+        array_push(_long, 20 + _f);
+        if (image_format_animation_add(_a, _dot, _long[_f]) == 0) _added++;
+    }
+    buffer_delete(_dot);
+    _file = image_format_animation_end(_a);
+    if (if_ok(_added == 200 && _file >= 0, $"an animation of 200 frames ({_added})"))
+    {
+        var _p = image_format_load(_file), _same = 0;
+        if (if_ok(_p != undefined && _p.frames == 200, "read back: 200 frames"))
+        {
+            for (var _f = 0; _f < 200; _f++) if (_f < array_length(_p.durations) && _p.durations[_f] == _long[_f]) _same++;
+            if_ok(_same == 200, $"the durations of 200 frames ({_same} right)");
+            image_format_free(_p);
+        }
+        buffer_delete(_file);
+    }
     if_bad(image_format_animation_begin(0, 8), ImageFormatError.InvalidArgument, "no width");
     if_ok(image_format_get_count() == 0, "nothing held");
 }
